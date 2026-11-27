@@ -37,7 +37,7 @@ one that keeps breaking, use this instead. Projects that already have
 reproducible builds keep them and gain an independent proof on top.
 
 Use it for release binaries, installers, and anything users download and
-run. Don't use it for builds longer than one hour or that need GPUs or
+run. Don't use it for builds longer than eight hours or that need GPUs or
 interactive steps.
 
 ## What the platform does (mirror this locally)
@@ -56,7 +56,7 @@ interactive steps.
    with nothing attested.
 
 Network is available, so `cargo build` / `npm ci` / `go mod download` work.
-Builds are killed after 1 hour.
+XXL builds require the `xxl_eligible` role and time out after eight hours. Other sizes time out after one hour.
 
 ## Step 1 — files to add
 
@@ -149,10 +149,10 @@ There is no CLI yet; the web app drives the build from the committed toml.
 4. The form is prefilled from `lightsquares.toml`; adjust nothing unless
    the local test needed something different (then fix the toml too).
    Choose the enclave — default **SEV-SNP medium** (2 vCPU / 4 GiB; large
-   4/8, xlarge 8/16) — and **Public** or **Private** visibility, then start.
+   4/8, xlarge 8/16, xxlarge 16/32) — and **Public** or **Private** visibility, then start.
    The build's scratch disk — shared by the builder image, the checkout, and
    everything the build writes — is 16 GiB for medium and large, 32 GiB for
-   xlarge.
+   xlarge, and 128 GiB for xxlarge.
    **Debug (QEMU)** variants run the same steps in an unattested VM and
    stream the full image-build and build-command output into the build log;
    they are always private, and their attestation proves nothing.
@@ -162,7 +162,7 @@ There is no CLI yet; the web app drives the build from the committed toml.
    **Schedule** tab; it re-reads the toml from the repo at trigger time.
 
 Credits are charged per enclave-minute weighted by size (medium 2/min,
-large 4/min, xlarge 8/min); a 402 or "out of credits" notice means the
+large 4/min, xlarge 8/min, xxlarge 16/min); a 402 or "out of credits" notice means the
 balance is exhausted.
 
 ## Step 4 — offer the README badge
@@ -188,9 +188,9 @@ It links to the dashboard filtered to this repository:
 | `git describe` / version stamping fails | `shallow = true` clones without history or tags; set `shallow = false`. |
 | Repository not listed on `/builds/run` | GitHub App not installed for that org/repo, or the OAuth grant is stale — re-authorize from the page. |
 | Compiler killed, `signal: 9`, `Killed` | Out of memory: pick a larger enclave or reduce parallelism (`-j2`, `CARGO_BUILD_JOBS`). |
-| `no space left on device` while `podman build` writes a blob | The builder image, the checkout, and the build outputs share one scratch disk (16 GiB, 32 GiB on xlarge), and committing a layer needs room for a second copy of it. Move up to xlarge, slim the image (multi-stage, `--no-install-recommends`, delete download caches in the same `RUN`), or fetch bulky SDKs from `build.sh` into `/workspace` instead of baking them into a layer. |
+| `no space left on device` while `podman build` writes a blob | The builder image, the checkout, and the build outputs share one scratch disk, and committing a layer needs room for a second copy of it. Choose a size with more scratch space (up to 128 GiB on xxlarge), slim the image (multi-stage, `--no-install-recommends`, delete download caches in the same `RUN`), or fetch bulky SDKs from `build.sh` into `/workspace` instead of baking them into a layer. |
 | `Too many open files`, `Failed to create directory ...`, `Failed connecting to the daemon in N retries` | The build exceeded the sandbox's open-file limit. Reduce parallelism and long-lived daemons: Gradle `--max-workers=2 --no-daemon` (and `kotlin.compiler.execution.strategy=in-process`), `make -j2`. |
-| Build stops after 1 hour | Hard timeout. Use a larger enclave, `--locked` lockfiles, skip tests in `build.sh`, or split the artifacts across builds. |
+| Build times out | Choose xxlarge for builds that need up to eight hours, use `--locked` lockfiles, skip tests in `build.sh`, or split the artifacts across builds. |
 | Works locally with docker, fails on the platform | Check for host-specific assumptions: files outside the repo, `~/.cargo` caches, Docker-only syntax (`--mount=type=cache` is fine in podman; BuildKit secrets are not), or an unpinned `FROM :latest` that moved. |
 | `Artifact size … exceeds maximum` | One artifact is larger than 1 GiB. Compress it, or split it into several artifacts. |
 | `402` / out of credits | Balance exhausted; check **Settings → Credits & usage** (`/settings/usage`) or contact Light Squares. |
