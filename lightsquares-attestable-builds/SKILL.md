@@ -51,7 +51,7 @@ interactive steps.
    whitespace and exec'd directly (**no shell**: no `&&`, pipes, `$VAR`,
    globs). If `build_cmd` is omitted the image's `CMD` runs.
 4. Every path in `artifacts` (relative to the repo root, files only, at
-   most 1 GiB each) is hashed, uploaded, and named in the attestation.
+   most 1 GiB each, or 10 GiB if the build owner has `xxl_eligible`) is hashed, uploaded, and named in the attestation.
    Missing paths are skipped with a warning — the build still "succeeds"
    with nothing attested.
 
@@ -192,6 +192,6 @@ It links to the dashboard filtered to this repository:
 | `Too many open files`, `Failed to create directory ...`, `Failed connecting to the daemon in N retries` | The build exceeded the sandbox's open-file limit. Reduce parallelism and long-lived daemons: Gradle `--max-workers=2 --no-daemon` (and `kotlin.compiler.execution.strategy=in-process`), `make -j2`. |
 | Build times out | Choose xxlarge for builds that need up to eight hours, use `--locked` lockfiles, skip tests in `build.sh`, or split the artifacts across builds. |
 | Works locally with docker, fails on the platform | Check for host-specific assumptions: files outside the repo, `~/.cargo` caches, Docker-only syntax (`--mount=type=cache` is fine in podman; BuildKit secrets are not), or an unpinned `FROM :latest` that moved. |
-| `Artifact size … exceeds maximum` | One artifact is larger than 1 GiB. Compress it, or split it into several artifacts. |
+| `Artifact size … exceeds maximum` | The per-file limit is 1 GiB, or 10 GiB with `xxl_eligible` on any build size. Compress the artifact or split it into smaller files. |
 | `402` / out of credits | Balance exhausted; check **Settings → Credits & usage** (`/settings/usage`) or contact Light Squares. |
 | Redirected to `/no-access` | Account lacks the Attestable Builds early-access role. |
