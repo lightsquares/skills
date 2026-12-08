@@ -25,7 +25,7 @@ add to `supply-chain/config.toml`:
 
 ```toml
 [imports.lightsquares-canary]
-url = "https://app.lightsquares.dev/api/canary/audit-toml"
+url = "https://app.lightsquares.dev/api/canary/rust/audit-toml"
 ```
 
 Then run:
@@ -46,7 +46,7 @@ cargo-vet's built-in criterion names.
 who = "Dependency Canary (automated)"
 criteria = ["safe-to-run", "safe-to-deploy"]
 delta = "1.0.99 -> 1.0.100"
-notes = "Baseline check by Light Squares' Dependency Canary: https://app.lightsquares.dev/canary/audit/<id>"
+notes = "Baseline check by Light Squares' Dependency Canary: https://app.lightsquares.dev/canary/rust/audit/<id>"
 ```
 
 A version that was reviewed in full, rather than as a change from an
@@ -56,7 +56,7 @@ strategy, the models used, the change that was reviewed, the sha256 of the
 reviewed tarball (and of the base tarball for a delta), and the recorded
 entry.
 The feed of everything published is at
-<https://app.lightsquares.dev/canary/feed>.
+<https://app.lightsquares.dev/canary/rust/feed>.
 
 ## Caveats
 
