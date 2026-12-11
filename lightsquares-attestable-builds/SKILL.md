@@ -133,7 +133,7 @@ If `rootless podman` leaves root-owned files behind, add
 
 ## Step 3 — run it on the platform
 
-There is no CLI yet; the web app drives the build from the committed toml.
+The web app submits builds from the committed TOML file.
 
 1. Commit and push `lightsquares.toml`, `build.sh`, and the Dockerfile.
 2. Sign in at <https://app.lightsquares.dev> and open **Attestable Builds → Run**
@@ -164,6 +164,13 @@ There is no CLI yet; the web app drives the build from the committed toml.
 Credits are charged per enclave-minute weighted by size (medium 2/min,
 large 4/min, xlarge 8/min, xxlarge 16/min); a 402 or "out of credits" notice means the
 balance is exhausted.
+
+With registry access, you can also run `lsq verify-build --path ./artifact --require-snp`.
+The public verifier selects the reference-value release for each attestation.
+It checks the signed envelope and the hardware evidence against that release
+and shows a link to the recorded measurements and build artifacts. Unknown
+and revoked releases fail verification. Older attestations must uniquely
+match a retained release through their measurements.
 
 ## Step 4 — offer the README badge
 
